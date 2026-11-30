@@ -1,0 +1,128 @@
+asyncapi: 3.0.0
+info:
+  title: OpenAV Infrastructure & Accessories WebSocket Events Draft
+  version: 0.1.0
+  description: >-
+    Proposed WebSocket events sent by an infrastructure API. Implementations expose only events
+    supported by the relevant device and subscription. The WebSocket address, handshake,
+    authentication, transport-ID creation, heartbeat, reconnection, replay, ordering, and delivery
+    guarantees are pending. REST subscriptions and shared event schemas are defined in
+    infrastructure-accessories-draft.yaml.
+defaultContentType: application/json
+channels:
+  infrastructureEvents:
+    address: null
+    description: WebSocket event channel; its address and connection lifecycle are pending.
+    messages:
+      powerDelivery:
+        $ref: '#/components/messages/PowerDelivery'
+      physicalConnection:
+        $ref: '#/components/messages/PhysicalConnection'
+      rackLock:
+        $ref: '#/components/messages/RackLock'
+      rackDoor:
+        $ref: '#/components/messages/RackDoor'
+      environmentalMonitoring:
+        $ref: '#/components/messages/EnvironmentalMonitoring'
+operations:
+  sendInfrastructureEvent:
+    action: send
+    channel:
+      $ref: '#/channels/infrastructureEvents'
+    description: Send supported events to clients subscribed to the corresponding capability.
+components:
+  messages:
+    PowerDelivery:
+      name: PowerDelivery
+      title: Outlet or PoE power event
+      description: Emitted when outlet or PoE port power is lost or restored, or an overcurrent is detected.
+      payload:
+        $ref: './infrastructure-accessories-draft.yaml#/components/schemas/PowerDeliveryEvent'
+      examples:
+      - payload:
+          envelope:
+            eventName: POWER_DELIVERY
+            deviceId: pdu-1
+            eventId: event-1
+            occurredAt: '2026-11-25T18:00:00Z'
+          body:
+            eventType: power-lost
+            resourceId: outlet-1
+            powerState: 'off'
+      - payload:
+          envelope:
+            eventName: POWER_DELIVERY
+            deviceId: switch-1
+            eventId: event-5
+            occurredAt: '2026-11-25T18:00:00Z'
+          body:
+            eventType: overcurrent
+            resourceId: port-1
+            faultState: fault
+    PhysicalConnection:
+      name: PhysicalConnection
+      title: Physical connection event
+      description: Emitted when a monitored physical connection is connected or disconnected.
+      payload:
+        $ref: './infrastructure-accessories-draft.yaml#/components/schemas/PhysicalConnectionEvent'
+      examples:
+      - payload:
+          envelope:
+            eventName: PHYSICAL_CONNECTION
+            deviceId: device-1
+            eventId: event-2
+            occurredAt: '2026-11-25T18:00:00Z'
+          body:
+            eventType: connection-disconnected
+            connectionId: hdmi-1
+            connectionState: disconnected
+    RackLock:
+      name: RackLock
+      title: Rack lock event
+      description: Emitted when a monitored rack lock becomes locked or unlocked. Delivered to rack-enclosure subscribers.
+      payload:
+        $ref: './infrastructure-accessories-draft.yaml#/components/schemas/RackLockEvent'
+      examples:
+      - payload:
+          envelope:
+            eventName: RACK_LOCK
+            deviceId: rack-1
+            eventId: event-3
+            occurredAt: '2026-11-25T18:00:00Z'
+          body:
+            eventType: rack-locked
+            locked: true
+    RackDoor:
+      name: RackDoor
+      title: Rack door event
+      description: Emitted when a monitored rack door opens or closes. Delivered to rack-enclosure subscribers.
+      payload:
+        $ref: './infrastructure-accessories-draft.yaml#/components/schemas/RackDoorEvent'
+      examples:
+      - payload:
+          envelope:
+            eventName: RACK_DOOR
+            deviceId: rack-1
+            eventId: event-6
+            occurredAt: '2026-11-25T18:00:00Z'
+          body:
+            eventType: door-opened
+            doorState: open
+    EnvironmentalMonitoring:
+      name: EnvironmentalMonitoring
+      title: Environmental monitoring event
+      description: Emitted when a monitored temperature threshold or alarm state changes.
+      payload:
+        $ref: './infrastructure-accessories-draft.yaml#/components/schemas/EnvironmentalMonitoringEvent'
+      examples:
+      - payload:
+          envelope:
+            eventName: ENVIRONMENTAL_MONITORING
+            deviceId: rack-1
+            eventId: event-4
+            occurredAt: '2026-11-25T18:00:00Z'
+          body:
+            eventType: temperature-threshold-exceeded
+            resourceId: temperature-1
+            temperatureCelsius: 35
+            thresholdCelsius: 30
