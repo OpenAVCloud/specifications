@@ -1,0 +1,3067 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAV Display Devices Ontology",
+    "version": "0.3.0",
+    "description": "This document defines the preferred capabilities of the Display Devices category. It is also a sample of how an API specification is written in the format of the OpenAV ontology template (open-av-cloud-example.json).\n\nScope: capabilities for display devices (OAVC Device Taxonomy 2.1): basic control and status capabilities, plus capabilities for monitoring and maintenance (operating hours, temperatures, light source usage, reboot, logs and firmware update). Capabilities whose tag says \"Layer: Device common\" are proposed for all device categories.\n\nAs in the template, each device lists the capabilities and operations it supports in `/capabilities`. For example, an update operation is listed only when the value can be changed.\n\nCapabilities whose values can be set and have a range or choices that differ between devices (`power`, `input` and `audio-volume`) provide `/description`. Capabilities whose value is only on or off (`video-mute`, `audio-mute` and `freeze`) have no `/description`.\n\nExtensions not defined in the template (marked with NOTE):\n- `enum` in `/description` responses (the template defines only `range` and `pattern`).\n- `DeviceBusyResponse` (409) for requests during transitional states.\n- `DisplayEventMetadata` (`eventId`, `occurredAt`) in every event envelope.\n\nOther differences from the template:\n- Subscriptions are defined only for `power`, `input` and `errors`. The template defines them for every capability.\n- The device list (`GET /v1/devices`) is not included. How a client finds the `deviceId` is not yet decided.\n\nUpdate operations use PATCH as in the template and may return either 204 (completed) or 202 (accepted). A cloud MAY generate events by polling the device."
+  },
+  "servers": [
+    {
+      "url": "https://api.example.com",
+      "description": "Example only"
+    }
+  ],
+  "security": [
+    {
+      "OAuth2ClientCredentials": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Devices",
+      "description": "Device resource and capabilities of a device. Layer: Device common (proposed for all categories)."
+    },
+    {
+      "name": "DeviceErrors",
+      "description": "Get the health status and active errors of a device. Layer: Device common (proposed for all categories)."
+    },
+    {
+      "name": "DeviceMaintenance",
+      "description": "Reboot a device. Layer: Device common (proposed for all categories)."
+    },
+    {
+      "name": "DeviceLogs",
+      "description": "Get the logs of a device. Layer: Device common (proposed for all categories)."
+    },
+    {
+      "name": "DeviceFirmwareUpdate",
+      "description": "Update the firmware of a device and get the state of the update. Layer: Device common (proposed for all categories)."
+    },
+    {
+      "name": "DevicePower",
+      "description": "Monitor and control the power state of a display device."
+    },
+    {
+      "name": "DeviceInput",
+      "description": "Monitor and select the input of a display device."
+    },
+    {
+      "name": "DeviceVideoSignal",
+      "description": "Get whether a video signal is present on the current input."
+    },
+    {
+      "name": "DeviceVideoMute",
+      "description": "Monitor and control the video mute of a display device."
+    },
+    {
+      "name": "DeviceAudioVolume",
+      "description": "Monitor and control the audio volume of a display device."
+    },
+    {
+      "name": "DeviceAudioMute",
+      "description": "Monitor and control the audio mute of a display device."
+    },
+    {
+      "name": "DeviceFreeze",
+      "description": "Freeze the displayed image."
+    },
+    {
+      "name": "DeviceOperatingHours",
+      "description": "Get the operating hours of a display device."
+    },
+    {
+      "name": "DeviceTemperatures",
+      "description": "Get the temperatures of a display device."
+    },
+    {
+      "name": "DeviceLightSource",
+      "description": "Get the light sources and their usage time (e.g. projector lamps and lasers)."
+    }
+  ],
+  "paths": {
+    "/v1/devices/{deviceId}/capabilities": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Capabilities",
+        "responses": {
+          "200": {
+            "description": "The device capabilities were returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceCapabilities"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "operationId": "deviceCapabilities",
+        "description": "Retrieve all the capabilities supported by the device specified by `deviceId`.",
+        "tags": [
+          "Devices"
+        ]
+      }
+    },
+    "/v1/devices/{deviceId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device",
+        "operationId": "device",
+        "tags": [
+          "Devices"
+        ],
+        "description": "Get the identity, connectivity state, uptime and capabilities of the device specified by `deviceId`.",
+        "responses": {
+          "200": {
+            "description": "Device retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Device"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/errors": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Errors",
+        "operationId": "deviceErrors",
+        "description": "Get the device errors of the target.",
+        "tags": [
+          "DeviceErrors"
+        ],
+        "responses": {
+          "200": {
+            "description": "Device Errors retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceErrorsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/errors/subscription/{transportId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        },
+        {
+          "$ref": "#/components/parameters/transportId"
+        }
+      ],
+      "post": {
+        "summary": "Subscribe: Device Errors",
+        "operationId": "subscribeDeviceErrors",
+        "tags": [
+          "DeviceErrors"
+        ],
+        "description": "Subscribe to changes of the device errors.\n\nEvents emitted: `DeviceErrorsEvent`.",
+        "callbacks": {
+          "onEvent": {
+            "/ws": {
+              "post": {
+                "summary": "Device Errors changed",
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/DeviceErrorsEvent"
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "204": {
+                    "description": "OK"
+                  },
+                  "400": {
+                    "description": "The receiver could not process the event."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Subscription created successfully."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Unsubscribe: Device Errors",
+        "operationId": "unsubscribeDeviceErrors",
+        "tags": [
+          "DeviceErrors"
+        ],
+        "description": "Unsubscribe from the device errors.",
+        "responses": {
+          "204": {
+            "description": "Subscription deleted successfully."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/reboot": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "post": {
+        "summary": "Reboot Device",
+        "operationId": "rebootDevice",
+        "responses": {
+          "202": {
+            "description": "Request accepted for the specified device."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "description": "Reboot the device specified by `deviceId`. This operation is permitted when the device is in the ONLINE, DISCOVERED and ERROR states, though there is no guarantee of success in the DISCOVERED and ERROR states.",
+        "x-batch": {
+          "conflictsWithSameDevice": true,
+          "reason": "Causes the device to go offline immediately; any other batch request targeting the same device will fail unpredictably."
+        },
+        "tags": [
+          "DeviceMaintenance"
+        ]
+      }
+    },
+    "/v1/devices/{deviceId}/logs": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Logs",
+        "operationId": "deviceLogs",
+        "tags": [
+          "DeviceLogs"
+        ],
+        "description": "Retrieve logs of the device specified by `deviceId`.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/first"
+          },
+          {
+            "$ref": "#/components/parameters/after"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Logs retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceLogsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/firmware-update": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Firmware Update",
+        "operationId": "deviceFirmwareUpdate",
+        "description": "Get the state of the latest firmware update of the device specified by `deviceId`.",
+        "tags": [
+          "DeviceFirmwareUpdate"
+        ],
+        "responses": {
+          "200": {
+            "description": "Device Firmware Update retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceFirmwareUpdateStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/firmware-update/start": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "post": {
+        "summary": "Start Device Firmware Update",
+        "operationId": "startDeviceFirmwareUpdate",
+        "description": "Start a firmware update of the device specified by `deviceId` to the latest firmware provided by the vendor. Progress is reported by the firmware update state.",
+        "tags": [
+          "DeviceFirmwareUpdate"
+        ],
+        "responses": {
+          "202": {
+            "description": "Request accepted. The result can be confirmed by the related state."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/DeviceBusyResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/power": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Power",
+        "operationId": "devicePower",
+        "description": "Get the device power of the target.",
+        "tags": [
+          "DevicePower"
+        ],
+        "responses": {
+          "200": {
+            "description": "Device Power retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevicePowerResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update Device Power",
+        "operationId": "updateDevicePower",
+        "description": "Turn the device on or put it into standby. Returns 409 during WARMING_UP or COOLING_DOWN.",
+        "tags": [
+          "DevicePower"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Content-Type"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DevicePower"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted. The request may not be completed yet. Confirm the result by getting the value or by the change event."
+          },
+          "204": {
+            "description": "No Content. The request was completed."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/DeviceBusyResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/power/description": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Power Description",
+        "operationId": "devicePowerDescription",
+        "tags": [
+          "DevicePower"
+        ],
+        "description": "Get the device-specific constraints of the device power.",
+        "responses": {
+          "200": {
+            "description": "Device Power description retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DevicePowerDescription"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/power/subscription/{transportId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        },
+        {
+          "$ref": "#/components/parameters/transportId"
+        }
+      ],
+      "post": {
+        "summary": "Subscribe: Device Power",
+        "operationId": "subscribeDevicePower",
+        "tags": [
+          "DevicePower"
+        ],
+        "description": "Subscribe to changes of the device power.\n\nEvents emitted: `DevicePowerEvent`.",
+        "callbacks": {
+          "onEvent": {
+            "/ws": {
+              "post": {
+                "summary": "Device Power changed",
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/DevicePowerEvent"
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "204": {
+                    "description": "OK"
+                  },
+                  "400": {
+                    "description": "The receiver could not process the event."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Subscription created successfully."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Unsubscribe: Device Power",
+        "operationId": "unsubscribeDevicePower",
+        "tags": [
+          "DevicePower"
+        ],
+        "description": "Unsubscribe from the device power.",
+        "responses": {
+          "204": {
+            "description": "Subscription deleted successfully."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/input": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Input",
+        "operationId": "deviceInput",
+        "description": "Get the device input of the target.",
+        "tags": [
+          "DeviceInput"
+        ],
+        "responses": {
+          "200": {
+            "description": "Device Input retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceInputResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update Device Input",
+        "operationId": "updateDeviceInput",
+        "description": "Update the device input of the target.",
+        "tags": [
+          "DeviceInput"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Content-Type"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted. The request may not be completed yet. Confirm the result by getting the value or by the change event."
+          },
+          "204": {
+            "description": "No Content. The request was completed."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/DeviceBusyResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/input/description": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Input Description",
+        "operationId": "deviceInputDescription",
+        "tags": [
+          "DeviceInput"
+        ],
+        "description": "Get the device-specific constraints of the device input.",
+        "responses": {
+          "200": {
+            "description": "Device Input description retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceInputDescription"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/input/subscription/{transportId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        },
+        {
+          "$ref": "#/components/parameters/transportId"
+        }
+      ],
+      "post": {
+        "summary": "Subscribe: Device Input",
+        "operationId": "subscribeDeviceInput",
+        "tags": [
+          "DeviceInput"
+        ],
+        "description": "Subscribe to changes of the device input.\n\nEvents emitted: `DeviceInputEvent`.",
+        "callbacks": {
+          "onEvent": {
+            "/ws": {
+              "post": {
+                "summary": "Device Input changed",
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/DeviceInputEvent"
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "204": {
+                    "description": "OK"
+                  },
+                  "400": {
+                    "description": "The receiver could not process the event."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Subscription created successfully."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Unsubscribe: Device Input",
+        "operationId": "unsubscribeDeviceInput",
+        "tags": [
+          "DeviceInput"
+        ],
+        "description": "Unsubscribe from the device input.",
+        "responses": {
+          "204": {
+            "description": "Subscription deleted successfully."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/video-signal": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Video Signal",
+        "operationId": "deviceVideoSignal",
+        "description": "Get the device video signal of the target.",
+        "tags": [
+          "DeviceVideoSignal"
+        ],
+        "responses": {
+          "200": {
+            "description": "Device Video Signal retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceVideoSignalResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/video-mute": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Video Mute",
+        "operationId": "deviceVideoMute",
+        "description": "Get the device video mute of the target.",
+        "tags": [
+          "DeviceVideoMute"
+        ],
+        "responses": {
+          "200": {
+            "description": "Device Video Mute retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceVideoMuteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update Device Video Mute",
+        "operationId": "updateDeviceVideoMute",
+        "description": "Update the device video mute of the target.",
+        "tags": [
+          "DeviceVideoMute"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Content-Type"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceVideoMute"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted. The request may not be completed yet. Confirm the result by getting the value or by the change event."
+          },
+          "204": {
+            "description": "No Content. The request was completed."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/DeviceBusyResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/audio-mute": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Audio Mute",
+        "operationId": "deviceAudioMute",
+        "description": "Get the device audio mute of the target.",
+        "tags": [
+          "DeviceAudioMute"
+        ],
+        "responses": {
+          "200": {
+            "description": "Device Audio Mute retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceAudioMuteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update Device Audio Mute",
+        "operationId": "updateDeviceAudioMute",
+        "description": "Update the device audio mute of the target.",
+        "tags": [
+          "DeviceAudioMute"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Content-Type"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceAudioMute"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted. The request may not be completed yet. Confirm the result by getting the value or by the change event."
+          },
+          "204": {
+            "description": "No Content. The request was completed."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/DeviceBusyResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/audio-volume": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Audio Volume",
+        "operationId": "deviceAudioVolume",
+        "description": "Get the device audio volume of the target.",
+        "tags": [
+          "DeviceAudioVolume"
+        ],
+        "responses": {
+          "200": {
+            "description": "Device Audio Volume retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceAudioVolumeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update Device Audio Volume",
+        "operationId": "updateDeviceAudioVolume",
+        "description": "Set the audio volume to an absolute value. The range is given by the description.",
+        "tags": [
+          "DeviceAudioVolume"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Content-Type"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceAudioVolume"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted. The request may not be completed yet. Confirm the result by getting the value or by the change event."
+          },
+          "204": {
+            "description": "No Content. The request was completed."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/DeviceBusyResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/audio-volume/description": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Audio Volume Description",
+        "operationId": "deviceAudioVolumeDescription",
+        "tags": [
+          "DeviceAudioVolume"
+        ],
+        "description": "Get the device-specific constraints of the device audio volume.",
+        "responses": {
+          "200": {
+            "description": "Device Audio Volume description retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceAudioVolumeDescription"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/audio-volume/step": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "post": {
+        "summary": "Step Audio Volume",
+        "operationId": "stepDeviceAudioVolume",
+        "tags": [
+          "DeviceAudioVolume"
+        ],
+        "description": "Change the audio volume by one level relative to the current volume.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Content-Type"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceAudioVolumeStep"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Request accepted. The result can be confirmed by getting the audio volume."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/temperatures": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Temperatures",
+        "operationId": "deviceTemperatures",
+        "description": "Get the device temperatures of the target.",
+        "tags": [
+          "DeviceTemperatures"
+        ],
+        "responses": {
+          "200": {
+            "description": "Device Temperatures retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceTemperaturesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/light-source": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Light Source",
+        "operationId": "deviceLightSource",
+        "description": "Get the device light source of the target.",
+        "tags": [
+          "DeviceLightSource"
+        ],
+        "responses": {
+          "200": {
+            "description": "Device Light Source retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceLightSourceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/operating-hours": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Operating Hours",
+        "operationId": "deviceOperatingHours",
+        "description": "Get the device operating hours of the target.",
+        "tags": [
+          "DeviceOperatingHours"
+        ],
+        "responses": {
+          "200": {
+            "description": "Device Operating Hours retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceOperatingHoursResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/freeze": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Freeze",
+        "operationId": "deviceFreeze",
+        "description": "Get the device freeze of the target.",
+        "tags": [
+          "DeviceFreeze"
+        ],
+        "responses": {
+          "200": {
+            "description": "Device Freeze retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceFreezeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update Device Freeze",
+        "operationId": "updateDeviceFreeze",
+        "description": "Update the device freeze of the target.",
+        "tags": [
+          "DeviceFreeze"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Content-Type"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceFreeze"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted. The request may not be completed yet. Confirm the result by getting the value or by the change event."
+          },
+          "204": {
+            "description": "No Content. The request was completed."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "409": {
+            "$ref": "#/components/responses/DeviceBusyResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "deviceId": {
+        "name": "deviceId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid",
+          "example": "dd6088df-0000-11dd-a000-000eddcccccc"
+        },
+        "description": "Unique ID of a device"
+      },
+      "transportId": {
+        "name": "transportId",
+        "in": "path",
+        "schema": {
+          "type": "string"
+        },
+        "description": "A universally unique identifier of a subscription transport",
+        "required": true
+      },
+      "Content-Type": {
+        "name": "Content-Type",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "application/json"
+          ]
+        },
+        "description": "The MIME type of the resource or the data. The value will be 'application/json' for most requests and responses in this API."
+      },
+      "first": {
+        "name": "first",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "description": "Limit the number of records to return starting from the beginning of the data. \n\n The actual number of records returned may be less depending on \n\n - Other query parameters \n - The remaining data on the server \n - The integrity of the data on the server (e.g is all required data for the record able to be returned). The default value for this limit is 1000."
+      },
+      "after": {
+        "name": "after",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "description": "A url-encoded cursor value used by the server to filter the results. Only records with a cursor lexically greater than the value of `after` will be returned."
+      }
+    },
+    "responses": {
+      "BadRequestResponse": {
+        "description": "The request could not be made. Please check request body and/or URI routing parameters.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GenericError"
+            }
+          }
+        }
+      },
+      "UnauthorizedResponse": {
+        "description": "Authorization is required. Did you provide the proper authorization header for this request?",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GenericError"
+            }
+          }
+        }
+      },
+      "ForbiddenResponse": {
+        "description": "Authorization was provided but the permission to execute this request is explicitly denied.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GenericError"
+            }
+          }
+        }
+      },
+      "NotFoundResponse": {
+        "description": "The device was not found on the network. Was the correct device ID supplied? Was the device ID properly formed? Was the device powered on and connected to the correct network?",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GenericError"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "NotAllowedResponse": {
+        "description": "The provided HTTP request method is not allowed on the endpoint.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GenericError"
+            }
+          }
+        }
+      },
+      "TooManyRequestsResponse": {
+        "description": "The request was rejected because a rate limit or quota was exceeded.\n\nWhen the `Retry-After` response header is present, its value is the number of seconds the client should wait before retrying. When the header is absent, a longer-period allowance has been exhausted and retrying will continue to fail until it resets.\n\nWhere and how these limits apply depends on the deployment; consult the deployment-specific documentation for details.",
+        "headers": {
+          "Retry-After": {
+            "description": "Number of seconds the client should wait before retrying. Present for short-term rate limiting; absent when a longer-period allowance has been exhausted.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GenericError"
+            }
+          }
+        }
+      },
+      "DeviceBusyResponse": {
+        "description": "The device cannot accept the request in its current state (for example, while the power is WARMING_UP or COOLING_DOWN). Retry after the state changes.\n\nNOTE: This response is not defined in the template; it is proposed by the Display Devices ontology.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GenericError"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "OAuth2ClientCredentials": {
+        "type": "oauth2",
+        "description": "OAuth 2.0 Client Credentials flow",
+        "flows": {
+          "clientCredentials": {
+            "tokenUrl": "https://auth.example.com/oauth2/token",
+            "scopes": {}
+          }
+        }
+      }
+    },
+    "schemas": {
+      "GenericError": {
+        "type": "object",
+        "title": "GenericError",
+        "description": "Prototype error response",
+        "x-tags": [
+          "Devices"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "A URI reference that identifies the problem type.",
+            "readOnly": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Human-readable summary of the problem\ntype. Will be static and not change from occurrence to occurrence of the problem",
+            "readOnly": true
+          },
+          "status": {
+            "type": "number",
+            "description": "The HTTP status code",
+            "readOnly": true
+          },
+          "detail": {
+            "type": "string",
+            "description": "A human-readable explanation specific to this occurrence of the problem.\n",
+            "readOnly": true
+          },
+          "instance": {
+            "type": "string",
+            "description": "A URI reference that identifies the specific occurrence of the problem.",
+            "readOnly": true
+          },
+          "traceId": {
+            "type": "string",
+            "description": "A GUID that can be used to correlate system execution logs associated with the error response."
+          }
+        },
+        "readOnly": true
+      },
+      "DeviceId": {
+        "type": "string",
+        "title": "DeviceId",
+        "description": "Unique ID of a device",
+        "format": "uuid",
+        "x-tags": [
+          "Devices"
+        ],
+        "example": "DD123456-0000-11DD-A000-000EDDCCCCCC",
+        "readOnly": true
+      },
+      "GenericEventEnvelope": {
+        "title": "GenericEventEnvelope",
+        "type": "object",
+        "description": "",
+        "x-tags": [
+          "Devices"
+        ]
+      },
+      "DeviceEventEnvelope": {
+        "title": "DeviceEventEnvelope",
+        "description": "",
+        "x-tags": [
+          "Devices"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/GenericEventEnvelope"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "deviceId": {
+                "$ref": "#/components/schemas/DeviceId"
+              }
+            },
+            "required": [
+              "deviceId"
+            ]
+          }
+        ]
+      },
+      "DisplayEventMetadata": {
+        "title": "DisplayEventMetadata",
+        "type": "object",
+        "description": "Metadata added to every event of the Display Devices ontology.\n\nNOTE: The template's `GenericEventEnvelope` is empty. These fields are proposed so that receivers can de-duplicate re-delivered events and order them correctly.",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "description": "Unique ID of the event. Re-delivered events keep the same ID."
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time the change occurred (RFC 3339, UTC)."
+          }
+        },
+        "required": [
+          "eventId",
+          "occurredAt"
+        ]
+      },
+      "DeviceStates": {
+        "type": "string",
+        "title": "DeviceStates",
+        "enum": [
+          "ONLINE",
+          "OFFLINE",
+          "ERROR",
+          "DISCOVERED"
+        ],
+        "description": "Connectivity state of the device. Health is reported separately by `errors`.",
+        "x-tags": [
+          "Devices"
+        ],
+        "readOnly": true
+      },
+      "DeviceFirmwareComponent": {
+        "title": "DeviceFirmwareComponent",
+        "type": "object",
+        "description": "Firmware version of one field-upgradeable component.",
+        "properties": {
+          "component": {
+            "type": "string",
+            "description": "Name of the field-upgradeable component (e.g. MAIN, NETWORK, SCALER)."
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "component",
+          "version"
+        ],
+        "readOnly": true
+      },
+      "Device": {
+        "title": "Device",
+        "type": "object",
+        "description": "Device resource. Follows the structure of the template's device resource (`deviceState`, `hardwareIdentity`, `softwareIdentity`, `capabilities`). The template's product-specific items (`compatibility`, `communicationProtocol`) are not used.\n\nNOTE: The device resource is shared by all device categories. Its content needs to be aligned with the other categories when the ontology is consolidated.\n\n`softwareIdentity` is returned when `deviceState` is `ONLINE`; devices that are not connected may omit it.",
+        "properties": {
+          "deviceId": {
+            "$ref": "#/components/schemas/DeviceId"
+          },
+          "deviceState": {
+            "$ref": "#/components/schemas/DeviceStates"
+          },
+          "hardwareIdentity": {
+            "title": "DeviceHardwareIdentity",
+            "type": "object",
+            "description": "Device properties tied to hardware.",
+            "properties": {
+              "manufacturer": {
+                "type": "string",
+                "description": "Manufacturer."
+              },
+              "serialNumber": {
+                "type": "string",
+                "description": "Globally unique serial number. The MAC address may be used instead."
+              },
+              "hardwareVersion": {
+                "type": "string",
+                "description": "Hardware version, if available."
+              }
+            },
+            "required": [
+              "manufacturer",
+              "serialNumber"
+            ]
+          },
+          "softwareIdentity": {
+            "title": "DeviceSoftwareIdentity",
+            "type": "object",
+            "description": "Device properties tied to software.",
+            "properties": {
+              "model": {
+                "type": "string",
+                "description": "Model number. A product name may be used for single-model products."
+              },
+              "firmwareVersions": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/components/schemas/DeviceFirmwareComponent"
+                },
+                "description": "Versions of all field-upgradeable firmware components."
+              },
+              "applicationVersion": {
+                "type": "string",
+                "description": "Version of the resident application, for devices that have one."
+              }
+            },
+            "required": [
+              "model",
+              "firmwareVersions"
+            ]
+          },
+          "uptimeSeconds": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Time since the last reboot in seconds."
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Names of the capabilities supported by the device. Details are given by `/capabilities`."
+          }
+        },
+        "required": [
+          "deviceId",
+          "deviceState",
+          "hardwareIdentity",
+          "capabilities"
+        ],
+        "readOnly": true,
+        "examples": [
+          {
+            "deviceId": "DD123456-0000-11DD-A000-000EDDCCCCCC",
+            "deviceState": "ONLINE",
+            "hardwareIdentity": {
+              "manufacturer": "Example Corp.",
+              "serialNumber": "SN0123456789"
+            },
+            "softwareIdentity": {
+              "model": "EX-55P",
+              "firmwareVersions": [
+                {
+                  "component": "MAIN",
+                  "version": "2.3.0"
+                },
+                {
+                  "component": "NETWORK",
+                  "version": "1.4.2"
+                }
+              ]
+            },
+            "uptimeSeconds": 86400,
+            "capabilities": [
+              "power",
+              "input",
+              "video-mute",
+              "errors"
+            ]
+          }
+        ]
+      },
+      "DeviceHealthStatus": {
+        "title": "DeviceHealthStatus",
+        "type": "string",
+        "enum": [
+          "OK",
+          "WARNING",
+          "ERROR",
+          "UNKNOWN"
+        ],
+        "description": "Overall health of the device.\n\n`UNKNOWN` means that the device cannot determine its health. `OK` means that the device has confirmed that there is no error or warning."
+      },
+      "DeviceErrorCategory": {
+        "title": "DeviceErrorCategory",
+        "type": "string",
+        "enum": [
+          "FAN",
+          "TEMPERATURE",
+          "LIGHT_SOURCE",
+          "COVER",
+          "FILTER",
+          "OTHER"
+        ],
+        "description": "Category of an error for display devices (fan, light source, temperature, cover, filter, other). `LIGHT_SOURCE` covers lamps, lasers, LEDs and backlights. The values will expand over time."
+      },
+      "DeviceErrorItem": {
+        "title": "DeviceErrorItem",
+        "type": "object",
+        "description": "One active error or warning.",
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/DeviceErrorCategory"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "WARNING",
+              "ERROR"
+            ]
+          }
+        },
+        "required": [
+          "category",
+          "severity"
+        ],
+        "readOnly": true
+      },
+      "DeviceErrorsResponse": {
+        "title": "DeviceErrorsResponse",
+        "type": "object",
+        "description": "Health of the device.\n\n`health` is independent of `deviceState` of the device resource, which describes connectivity.\n\nNOTE: This structure is proposed as a device-common capability for all device categories. The categories in `DeviceErrorCategory` are those for display devices; other categories are expected to use the same structure with their own categories.",
+        "properties": {
+          "health": {
+            "$ref": "#/components/schemas/DeviceHealthStatus"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceErrorItem"
+            }
+          }
+        },
+        "required": [
+          "health"
+        ],
+        "readOnly": true,
+        "examples": [
+          {
+            "health": "ERROR",
+            "errors": [
+              {
+                "category": "TEMPERATURE",
+                "severity": "ERROR"
+              }
+            ]
+          },
+          {
+            "health": "UNKNOWN"
+          }
+        ]
+      },
+      "DeviceErrorsEvent": {
+        "title": "DeviceErrorsEvent",
+        "type": "object",
+        "description": "Emitted when the health status or the list of active errors changes.",
+        "properties": {
+          "envelope": {
+            "allOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "eventName": {
+                    "type": "string",
+                    "enum": [
+                      "DEVICE_ERRORS"
+                    ],
+                    "readOnly": true
+                  }
+                },
+                "required": [
+                  "eventName"
+                ]
+              },
+              {
+                "$ref": "#/components/schemas/DeviceEventEnvelope"
+              },
+              {
+                "$ref": "#/components/schemas/DisplayEventMetadata"
+              }
+            ]
+          },
+          "body": {
+            "$ref": "#/components/schemas/DeviceErrorsResponse"
+          }
+        },
+        "required": [
+          "envelope",
+          "body"
+        ]
+      },
+      "DeviceLogEntry": {
+        "title": "DeviceLogEntry",
+        "type": "object",
+        "description": "One log entry.",
+        "properties": {
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurredAt",
+          "message"
+        ],
+        "readOnly": true
+      },
+      "PageInfo": {
+        "title": "PageInfo",
+        "type": "object",
+        "x-tags": [
+          "Devices"
+        ],
+        "examples": [
+          {
+            "hasNextPage": true,
+            "hasPreviousPage": false,
+            "startCursor": "eyJmIjoiRCIsImEiOiJhNDk3YjFkYi0xYmY3LTExZTktYTAwMC0wMDBlZGRhYWFhYWEifQ==",
+            "endCursor": "eyJmIjoiRCIsImEiOiJkZDYwZDA2YS0wMDAwLTExZGQtYTAwMC0wMDBlZGRjY2NjY2MifQ=="
+          }
+        ],
+        "description": "`PageInfo` informs the client if there is additional pages of data before or after the data in this response that can be queried. `startCursor` and `endCursor` are used to prepare the next page to request. When `startCursor` and `endCursor` are non-empty strings, they reflect the edges/data at the first and last position in the response being processed. ",
+        "properties": {
+          "hasNextPage": {
+            "type": "boolean",
+            "description": "Whether there is data on the server following this page of data. "
+          },
+          "hasPreviousPage": {
+            "type": "boolean",
+            "description": "Whether there is data on the server prior to this page of data. "
+          },
+          "startCursor": {
+            "type": "string",
+            "description": "If specified, only nodes with a cursor value lexically greater than `startCursor` are returned. This set of nodes is then subject to page limits set by the `first`, `last`, and `endCursor` parameters."
+          },
+          "endCursor": {
+            "type": "string",
+            "description": "If specified, only nodes with a cursor value lexically less than `startCursor` are returned. This set of nodes is then subject to page limits set by the `first`, `last`, and `startCursor` parameters."
+          }
+        }
+      },
+      "DeviceLogsResponse": {
+        "title": "DeviceLogsResponse",
+        "type": "object",
+        "description": "Logs of the device.\n\nEntries MAY be generated by the cloud from information it has collected from the device (for example, state changes and errors), instead of being extracted from the device. Entries are human-readable text; binary log formats are not returned.",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceLogEntry"
+            }
+          }
+        },
+        "required": [
+          "entries"
+        ],
+        "readOnly": true
+      },
+      "DeviceFirmwareUpdateStatus": {
+        "title": "DeviceFirmwareUpdateStatus",
+        "type": "object",
+        "description": "State of the latest firmware update. The current versions are reported by the device resource (`softwareIdentity`).",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "IDLE",
+              "IN_PROGRESS",
+              "SUCCEEDED",
+              "FAILED"
+            ]
+          },
+          "targetVersion": {
+            "type": "string"
+          },
+          "error": {
+            "$ref": "#/components/schemas/GenericError"
+          }
+        },
+        "required": [
+          "state"
+        ],
+        "readOnly": true,
+        "examples": [
+          {
+            "state": "IN_PROGRESS",
+            "targetVersion": "2.3.0"
+          }
+        ]
+      },
+      "DevicePowerState": {
+        "title": "DevicePowerState",
+        "type": "string",
+        "enum": [
+          "ON",
+          "STANDBY",
+          "WARMING_UP",
+          "COOLING_DOWN"
+        ],
+        "description": "Power state that a cloud can observe.\n\n- `ON`: the display is providing its display function.\n- `STANDBY`: reachable but not displaying (standby / networked standby).\n- `WARMING_UP` / `COOLING_DOWN`: transitional states, reported by devices that have them (e.g. projectors).\n\nStates that cannot be observed over the network are not reported; the device appears as OFFLINE in `deviceState`.\n\nThe values will expand over time."
+      },
+      "DevicePowerResponse": {
+        "title": "DevicePowerResponse",
+        "type": "object",
+        "description": "Current power state.",
+        "properties": {
+          "power": {
+            "$ref": "#/components/schemas/DevicePowerState"
+          }
+        },
+        "required": [
+          "power"
+        ],
+        "readOnly": true,
+        "examples": [
+          {
+            "power": "WARMING_UP"
+          },
+          {
+            "power": "STANDBY"
+          }
+        ]
+      },
+      "DevicePower": {
+        "title": "DevicePower",
+        "type": "object",
+        "description": "Requested power state.",
+        "properties": {
+          "power": {
+            "type": "string",
+            "enum": [
+              "ON",
+              "STANDBY"
+            ]
+          }
+        },
+        "required": [
+          "power"
+        ],
+        "examples": [
+          {
+            "power": "ON"
+          }
+        ]
+      },
+      "DevicePowerDescription": {
+        "title": "DevicePowerDescription",
+        "type": "object",
+        "description": "Device-specific constraints of this capability: the values that can be set.\n\nNOTE: `enum` is vocabulary proposed by the Display Devices ontology; the template defines only `range` and `pattern`.",
+        "properties": {
+          "constraints": {
+            "type": "object",
+            "properties": {
+              "power": {
+                "type": "object",
+                "description": "Power states that can be requested.",
+                "properties": {
+                  "enum": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "ON",
+                        "STANDBY"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "enum"
+                ]
+              }
+            },
+            "required": [
+              "power"
+            ]
+          }
+        },
+        "required": [
+          "constraints"
+        ],
+        "examples": [
+          {
+            "constraints": {
+              "power": {
+                "enum": [
+                  "ON",
+                  "STANDBY"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "DevicePowerEvent": {
+        "title": "DevicePowerEvent",
+        "type": "object",
+        "description": "Emitted when the power state changes.",
+        "properties": {
+          "envelope": {
+            "allOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "eventName": {
+                    "type": "string",
+                    "enum": [
+                      "DEVICE_POWER"
+                    ],
+                    "readOnly": true
+                  }
+                },
+                "required": [
+                  "eventName"
+                ]
+              },
+              {
+                "$ref": "#/components/schemas/DeviceEventEnvelope"
+              },
+              {
+                "$ref": "#/components/schemas/DisplayEventMetadata"
+              }
+            ]
+          },
+          "body": {
+            "$ref": "#/components/schemas/DevicePowerResponse"
+          }
+        },
+        "required": [
+          "envelope",
+          "body"
+        ]
+      },
+      "DeviceInputResponse": {
+        "title": "DeviceInputResponse",
+        "type": "object",
+        "description": "Currently selected input.",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "ID of the selected input. One of the values in `constraints.input.enum` of the description."
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "readOnly": true,
+        "examples": [
+          {
+            "input": "hdmi-2"
+          }
+        ]
+      },
+      "DeviceInput": {
+        "title": "DeviceInput",
+        "type": "object",
+        "description": "Input to select.",
+        "properties": {
+          "input": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input"
+        ],
+        "examples": [
+          {
+            "input": "hdmi-1"
+          }
+        ]
+      },
+      "DeviceInputDescription": {
+        "title": "DeviceInputDescription",
+        "type": "object",
+        "description": "Device-specific constraints of this capability: the values that can be set.\n\n`constraints.input.enum` lists the IDs of the inputs that can be selected (for example `hdmi-1`).\n\nNOTE: `enum` is vocabulary proposed by the Display Devices ontology; the template defines only `range` and `pattern`.",
+        "properties": {
+          "constraints": {
+            "type": "object",
+            "properties": {
+              "input": {
+                "type": "object",
+                "description": "IDs of the inputs that can be selected.",
+                "properties": {
+                  "enum": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "enum"
+                ]
+              }
+            },
+            "required": [
+              "input"
+            ]
+          }
+        },
+        "required": [
+          "constraints"
+        ],
+        "examples": [
+          {
+            "constraints": {
+              "input": {
+                "enum": [
+                  "hdmi-1",
+                  "hdmi-2",
+                  "internal-1"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "DeviceInputEvent": {
+        "title": "DeviceInputEvent",
+        "type": "object",
+        "description": "Emitted when the selected input changes.",
+        "properties": {
+          "envelope": {
+            "allOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "eventName": {
+                    "type": "string",
+                    "enum": [
+                      "DEVICE_INPUT"
+                    ],
+                    "readOnly": true
+                  }
+                },
+                "required": [
+                  "eventName"
+                ]
+              },
+              {
+                "$ref": "#/components/schemas/DeviceEventEnvelope"
+              },
+              {
+                "$ref": "#/components/schemas/DisplayEventMetadata"
+              }
+            ]
+          },
+          "body": {
+            "$ref": "#/components/schemas/DeviceInputResponse"
+          }
+        },
+        "required": [
+          "envelope",
+          "body"
+        ]
+      },
+      "DeviceVideoSignalResponse": {
+        "title": "DeviceVideoSignalResponse",
+        "type": "object",
+        "description": "Video signal on the selected input.",
+        "properties": {
+          "signalPresent": {
+            "type": "boolean",
+            "description": "Whether a valid signal is present on the selected input."
+          },
+          "width": {
+            "type": "integer",
+            "description": "Horizontal resolution in pixels."
+          },
+          "height": {
+            "type": "integer",
+            "description": "Vertical resolution in pixels."
+          }
+        },
+        "required": [
+          "signalPresent"
+        ],
+        "readOnly": true,
+        "examples": [
+          {
+            "signalPresent": true,
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "signalPresent": false
+          }
+        ]
+      },
+      "DeviceVideoMute": {
+        "title": "DeviceVideoMute",
+        "type": "object",
+        "description": "Video mute (picture mute, blank, shutter, blackout) without changing the power state. It affects video only; audio is controlled by `audio-mute`.",
+        "properties": {
+          "videoMute": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "videoMute"
+        ],
+        "examples": [
+          {
+            "videoMute": true
+          }
+        ]
+      },
+      "DeviceVideoMuteResponse": {
+        "title": "DeviceVideoMuteResponse",
+        "type": "object",
+        "description": "Video mute (picture mute, blank, shutter, blackout) without changing the power state. It affects video only; audio is controlled by `audio-mute`.",
+        "properties": {
+          "videoMute": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "videoMute"
+        ],
+        "examples": [
+          {
+            "videoMute": true
+          }
+        ],
+        "readOnly": true
+      },
+      "DeviceAudioMute": {
+        "title": "DeviceAudioMute",
+        "type": "object",
+        "description": "Audio mute. It affects audio only.",
+        "properties": {
+          "audioMute": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "audioMute"
+        ],
+        "examples": [
+          {
+            "audioMute": false
+          }
+        ]
+      },
+      "DeviceAudioMuteResponse": {
+        "title": "DeviceAudioMuteResponse",
+        "type": "object",
+        "description": "Audio mute. It affects audio only.",
+        "properties": {
+          "audioMute": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "audioMute"
+        ],
+        "examples": [
+          {
+            "audioMute": false
+          }
+        ],
+        "readOnly": true
+      },
+      "DeviceAudioVolume": {
+        "title": "DeviceAudioVolume",
+        "type": "object",
+        "description": "Audio volume of the device as a whole. The range is given by the description.\n\nNOTE: The Audio category template models audio as audio channels with gain (dB). The two models need to be aligned when the ontology is consolidated.",
+        "properties": {
+          "audioVolume": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "audioVolume"
+        ],
+        "examples": [
+          {
+            "audioVolume": 30
+          }
+        ]
+      },
+      "DeviceAudioVolumeResponse": {
+        "title": "DeviceAudioVolumeResponse",
+        "type": "object",
+        "description": "Audio volume of the device as a whole. The range is given by the description.\n\nNOTE: The Audio category template models audio as audio channels with gain (dB). The two models need to be aligned when the ontology is consolidated.",
+        "properties": {
+          "audioVolume": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "audioVolume"
+        ],
+        "examples": [
+          {
+            "audioVolume": 30
+          }
+        ],
+        "readOnly": true
+      },
+      "DeviceAudioVolumeDescription": {
+        "title": "DeviceAudioVolumeDescription",
+        "type": "object",
+        "description": "Device-specific constraints of this capability: the values that can be set.",
+        "properties": {
+          "constraints": {
+            "type": "object",
+            "properties": {
+              "audioVolume": {
+                "type": "object",
+                "description": "Volume range of this device.",
+                "properties": {
+                  "range": {
+                    "type": "object",
+                    "properties": {
+                      "min": {
+                        "type": "number"
+                      },
+                      "max": {
+                        "type": "number"
+                      },
+                      "step": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "min",
+                      "max",
+                      "step"
+                    ]
+                  }
+                },
+                "required": [
+                  "range"
+                ]
+              }
+            },
+            "required": [
+              "audioVolume"
+            ]
+          }
+        },
+        "required": [
+          "constraints"
+        ],
+        "examples": [
+          {
+            "constraints": {
+              "audioVolume": {
+                "range": {
+                  "min": 0,
+                  "max": 100,
+                  "step": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "DeviceTemperatureSensor": {
+        "title": "DeviceTemperatureSensor",
+        "type": "object",
+        "description": "One temperature sensor.",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "temperatureCelsius": {
+            "type": "number",
+            "description": "Temperature in degrees Celsius."
+          },
+          "location": {
+            "type": "string",
+            "enum": [
+              "INTAKE",
+              "EXHAUST",
+              "INTERNAL",
+              "OTHER"
+            ],
+            "description": "Location of the sensor. The values will expand over time."
+          }
+        },
+        "required": [
+          "id",
+          "temperatureCelsius"
+        ],
+        "readOnly": true
+      },
+      "DeviceTemperaturesResponse": {
+        "title": "DeviceTemperaturesResponse",
+        "type": "object",
+        "description": "Temperatures of the device in degrees Celsius. The number and location of sensors differ between models; the device reports the sensors it has.",
+        "properties": {
+          "sensors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceTemperatureSensor"
+            }
+          }
+        },
+        "required": [
+          "sensors"
+        ],
+        "readOnly": true,
+        "examples": [
+          {
+            "sensors": [
+              {
+                "id": "intake",
+                "location": "INTAKE",
+                "temperatureCelsius": 28.5
+              },
+              {
+                "id": "exhaust",
+                "location": "EXHAUST",
+                "temperatureCelsius": 41.0
+              }
+            ]
+          }
+        ]
+      },
+      "DeviceLightSource": {
+        "title": "DeviceLightSource",
+        "type": "object",
+        "description": "One light source.",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "usageHours": {
+            "type": "number",
+            "description": "Usage time of the light source in hours."
+          }
+        },
+        "required": [
+          "id",
+          "usageHours"
+        ],
+        "readOnly": true
+      },
+      "DeviceOperatingHoursResponse": {
+        "title": "DeviceOperatingHoursResponse",
+        "type": "object",
+        "description": "Cumulative operating time.",
+        "properties": {
+          "operatingHours": {
+            "type": "number",
+            "description": "Cumulative operating time of the device in hours (separate from light source hours)."
+          }
+        },
+        "required": [
+          "operatingHours"
+        ],
+        "readOnly": true,
+        "examples": [
+          {
+            "operatingHours": 5321
+          }
+        ]
+      },
+      "DeviceFreeze": {
+        "title": "DeviceFreeze",
+        "type": "object",
+        "description": "Freeze the displayed image.",
+        "properties": {
+          "freeze": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "freeze"
+        ],
+        "examples": [
+          {
+            "freeze": true
+          }
+        ]
+      },
+      "DeviceFreezeResponse": {
+        "title": "DeviceFreezeResponse",
+        "type": "object",
+        "description": "Freeze the displayed image.",
+        "properties": {
+          "freeze": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "freeze"
+        ],
+        "examples": [
+          {
+            "freeze": true
+          }
+        ],
+        "readOnly": true
+      },
+      "DeviceCapabilities": {
+        "type": "array",
+        "title": "DeviceCapabilities",
+        "description": "Group of device feature(s) or set of functionalities.",
+        "x-tags": [
+          "Devices"
+        ],
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "name",
+              "readOnly": true
+            },
+            "operationIds": {
+              "type": "array",
+              "uniqueItems": true,
+              "example": [
+                "deviceName",
+                "deviceNameDescription",
+                "updateDeviceName",
+                "subscribeDeviceName",
+                "unsubscribeDeviceName"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "readOnly": true
+            }
+          },
+          "required": [
+            "name",
+            "operationIds"
+          ]
+        },
+        "example": [
+          {
+            "name": "errors",
+            "operationIds": [
+              "deviceErrors",
+              "subscribeDeviceErrors",
+              "unsubscribeDeviceErrors"
+            ]
+          },
+          {
+            "name": "reboot",
+            "operationIds": [
+              "rebootDevice"
+            ]
+          },
+          {
+            "name": "logs",
+            "operationIds": [
+              "deviceLogs"
+            ]
+          },
+          {
+            "name": "firmware-update",
+            "operationIds": [
+              "deviceFirmwareUpdate",
+              "startDeviceFirmwareUpdate"
+            ]
+          },
+          {
+            "name": "power",
+            "operationIds": [
+              "devicePower",
+              "updateDevicePower",
+              "devicePowerDescription",
+              "subscribeDevicePower",
+              "unsubscribeDevicePower"
+            ]
+          },
+          {
+            "name": "input",
+            "operationIds": [
+              "deviceInput",
+              "updateDeviceInput",
+              "deviceInputDescription",
+              "subscribeDeviceInput",
+              "unsubscribeDeviceInput"
+            ]
+          },
+          {
+            "name": "video-signal",
+            "operationIds": [
+              "deviceVideoSignal"
+            ]
+          },
+          {
+            "name": "video-mute",
+            "operationIds": [
+              "deviceVideoMute",
+              "updateDeviceVideoMute"
+            ]
+          },
+          {
+            "name": "audio-mute",
+            "operationIds": [
+              "deviceAudioMute",
+              "updateDeviceAudioMute"
+            ]
+          },
+          {
+            "name": "audio-volume",
+            "operationIds": [
+              "deviceAudioVolume",
+              "updateDeviceAudioVolume",
+              "deviceAudioVolumeDescription",
+              "stepDeviceAudioVolume"
+            ]
+          },
+          {
+            "name": "temperatures",
+            "operationIds": [
+              "deviceTemperatures"
+            ]
+          },
+          {
+            "name": "light-source",
+            "operationIds": [
+              "deviceLightSource"
+            ]
+          },
+          {
+            "name": "operating-hours",
+            "operationIds": [
+              "deviceOperatingHours"
+            ]
+          },
+          {
+            "name": "freeze",
+            "operationIds": [
+              "deviceFreeze",
+              "updateDeviceFreeze"
+            ]
+          }
+        ]
+      },
+      "DeviceLightSourceResponse": {
+        "title": "DeviceLightSourceResponse",
+        "type": "object",
+        "description": "Light sources of the device and their usage time (e.g. lamps or lasers of a projector). Multi-lamp projectors report one entry per lamp.",
+        "properties": {
+          "lightSources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceLightSource"
+            }
+          }
+        },
+        "required": [
+          "lightSources"
+        ],
+        "readOnly": true,
+        "examples": [
+          {
+            "lightSources": [
+              {
+                "id": "1",
+                "usageHours": 1234
+              }
+            ]
+          }
+        ]
+      },
+      "DeviceAudioVolumeStep": {
+        "title": "DeviceAudioVolumeStep",
+        "type": "object",
+        "description": "Change of the audio volume by one level.",
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "INCREASE",
+              "DECREASE"
+            ]
+          }
+        },
+        "required": [
+          "direction"
+        ],
+        "examples": [
+          {
+            "direction": "INCREASE"
+          },
+          {
+            "direction": "DECREASE"
+          }
+        ]
+      }
+    }
+  }
+}
