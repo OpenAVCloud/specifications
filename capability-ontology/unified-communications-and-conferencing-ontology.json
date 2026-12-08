@@ -1,0 +1,2050 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAV UC and Conferencing Device Ontology REST API",
+    "version": "1.0",
+    "description": "OpenAV initiative device ontology describing the REST APIs applicable to unified communications and conferencing devices.",
+    "contact": {
+      "name": "Shure Incorporated",
+      "url": "https://www.shure.com/en-US",
+      "email": "support@shure.com"
+    },
+    "x-shure-specification-build-number": "0.0.1.132"
+  },
+  "servers": [
+    {
+      "url": "https://localhost:10000/api",
+      "description": "openav-uc-and-conferencing-device-ontology"
+    }
+  ],
+  "paths": {
+    "/v1/devices": {
+      "get": {
+        "summary": "Get All Devices",
+        "responses": {
+          "200": {
+            "description": "The specified devices' properties were returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListDevicesResponse"
+                }
+              }
+            },
+            "links": {
+              "deviceCapabilities": {
+                "description": "This link can be followed if `$response.body#/capabilities` contains `capabilities`",
+                "operationId": "deviceCapabilities"
+              },
+              "rebootDevice": {
+                "description": "This link can be followed if `$response.body#/capabilities` contains `reboot`",
+                "operationId": "rebootDevice"
+              },
+              "deviceName": {
+                "description": "This link can be followed if `$response.body#/capabilities` contains `name`",
+                "operationId": "deviceName"
+              },
+              "updateDeviceName": {
+                "description": "This link can be followed if `$response.body#/capabilities` contains `name`",
+                "operationId": "updateDeviceName"
+              },
+              "deviceCallStatus": {
+                "description": "This link can be followed if `$response.body#/capabilities` contains `call-status`",
+                "operationId": "deviceCallStatus"
+              },
+              "updateDeviceCallStatus": {
+                "description": "This link can be followed if `$response.body#/capabilities` contains `call-status`",
+                "operationId": "updateDeviceCallStatus"
+              },
+              "deviceNameDescription": {
+                "description": "This link can be followed if `$response.body#/capabilities` contains `name`",
+                "operationId": "deviceNameDescription"
+              },
+              "subscribeDeviceName": {
+                "description": "This link can be followed if `$response.body#/capabilities` contains `name`",
+                "operationId": "subscribeDeviceName"
+              },
+              "unsubscribeDeviceName": {
+                "description": "This link can be followed if `$response.body#/capabilities` contains `name`",
+                "operationId": "unsubscribeDeviceName"
+              },
+              "deviceAudioMute": {
+                "description": "This link can be followed if `$response.body#/capabilities` contains `audio-mute`",
+                "operationId": "deviceAudioMute"
+              },
+              "updateDeviceAudioMute": {
+                "description": "This link can be followed if `$response.body#/capabilities` contains `audio-mute`",
+                "operationId": "updateDeviceAudioMute"
+              },
+              "subscribeDeviceAudioMute": {
+                "description": "This link can be followed if `$response.body#/capabilities` contains `audio-mute`",
+                "operationId": "subscribeDeviceAudioMute"
+              },
+              "unsubscribeDeviceAudioMute": {
+                "description": "This link can be followed if `$response.body#/capabilities` contains `audio-mute`",
+                "operationId": "unsubscribeDeviceAudioMute"
+              },
+              "subscribeDeviceCallStatus": {
+                "description": "This link can be followed if `$response.body#/capabilities` contains `call-status`",
+                "operationId": "subscribeDeviceCallStatus"
+              },
+              "unsubscribeDeviceCallStatus": {
+                "description": "This link can be followed if `$response.body#/capabilities` contains `call-status`",
+                "operationId": "unsubscribeDeviceCallStatus"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "operationId": "devices",
+        "description": "Retrieve the list of identifying information for discovered devices. \n\nThe number and set of devices returned can be filtered by using the query parameters. It is suggested to limit the use of the query parameters to the following combinations:\n- `first`\n- `first` & `after`\n- `last`\n- `last` & `before`\n\nIf more than 1,000 devices are discovered, clients must send successive requests to obtain all devices.",
+        "tags": [
+          "Devices"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/first"
+          },
+          {
+            "$ref": "#/components/parameters/last"
+          },
+          {
+            "$ref": "#/components/parameters/before"
+          },
+          {
+            "$ref": "#/components/parameters/after"
+          }
+        ],
+        "x-internal": false
+      }
+    },
+    "/v1/devices/{deviceId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device by ID",
+        "responses": {
+          "200": {
+            "description": "The device properties were returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OnlineDevice"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DiscoveredDevice"
+                    }
+                  ]
+                }
+              }
+            },
+            "links": {}
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "operationId": "device",
+        "description": "Retrieve properties of a shure device specified by `deviceId`",
+        "tags": [
+          "Devices"
+        ]
+      }
+    },
+    "/v1/devices/{deviceId}/capabilities": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Capabilities",
+        "responses": {
+          "200": {
+            "description": "The device capabilities were returned successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceCapabilities"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "operationId": "deviceCapabilities",
+        "description": "Retrieve all the capabilities supported by a Shure device specified by `deviceId`",
+        "tags": [
+          "Devices"
+        ]
+      }
+    },
+    "/v1/devices/{deviceId}/reboot": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "post": {
+        "summary": "Reboot Device",
+        "operationId": "rebootDevice",
+        "responses": {
+          "202": {
+            "description": "Request accepted for the specified device."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "description": "Reboot the device specified by `deviceId`. This operation is permitted when the device is in the ONLINE, DISCOVERED and ERROR states, though there is no guarantee of success in the DISCOVERED and ERROR states.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/shure-device-keyring"
+          }
+        ],
+        "x-batch": {
+          "conflictsWithSameDevice": true,
+          "reason": "Causes the device to go offline immediately; any other batch request targeting the same device will fail unpredictably."
+        },
+        "tags": [
+          "DeviceMaintenance"
+        ]
+      }
+    },
+    "/v1/devices/{deviceId}/name": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Name",
+        "operationId": "deviceName",
+        "responses": {
+          "200": {
+            "description": "Device details retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceNameResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "description": "Get name of the device specified by `deviceId`.",
+        "tags": [
+          "DeviceName"
+        ]
+      },
+      "patch": {
+        "summary": "Update Device Name",
+        "operationId": "updateDeviceName",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "description": "Update name of the device specified by `deviceId`",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Content-Type"
+          },
+          {
+            "$ref": "#/components/parameters/shure-device-keyring"
+          }
+        ],
+        "tags": [
+          "DeviceName"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceName"
+              }
+            }
+          },
+          "description": ""
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/call-status": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "description": "Check call status on the device",
+        "summary": "Get Device Call Status",
+        "operationId": "deviceCallStatus",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceCallStatusResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "tags": [
+          "DeviceCallStatus"
+        ]
+      },
+      "patch": {
+        "summary": "Update Device Call Status",
+        "operationId": "updateDeviceCallStatus",
+        "responses": {
+          "204": {
+            "description": "The device was updated successfully"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "description": "Update call status of the device specified by `deviceId`",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Content-Type"
+          },
+          {
+            "$ref": "#/components/parameters/shure-device-keyring"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceCallStatus"
+              }
+            }
+          },
+          "description": ""
+        },
+        "x-stoplight": {
+          "id": "bjntcu5wi3vpb"
+        },
+        "tags": [
+          "DeviceCallStatus"
+        ]
+      }
+    },
+    "/v1/devices/{deviceId}/name/description": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "x-stoplight": {
+          "id": "2pjsx1t7artba"
+        },
+        "summary": "Get Device Name Description",
+        "tags": [
+          "DeviceName"
+        ],
+        "responses": {
+          "200": {
+            "description": "Device name description retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceNameDescription"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "operationId": "deviceNameDescription",
+        "description": "Get the device name description for the device specified by `deviceId`"
+      }
+    },
+    "/v1/devices/{deviceId}/name/subscription/{transportId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        },
+        {
+          "$ref": "#/components/parameters/transportId"
+        }
+      ],
+      "post": {
+        "summary": "Subscribe: Device Name",
+        "operationId": "subscribeDeviceName",
+        "responses": {
+          "201": {
+            "description": "Subscription created successfully."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "description": "Subscribe to the name of the device specified by `deviceId`\n\nEvents emitted: [`DeviceNameEvent`](API/openav-uc-and-conferencing-device-ontology.json/components/schemas/DeviceNameEvent)",
+        "callbacks": {
+          "onEvent": {
+            "/ws": {
+              "post": {
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/DeviceNameEvent"
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "204": {
+                    "description": "OK"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "DeviceName"
+        ]
+      },
+      "delete": {
+        "summary": "Unsubscribe: Device Name",
+        "operationId": "unsubscribeDeviceName",
+        "responses": {
+          "204": {
+            "description": "Subscription deleted successfully."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "description": "Unsubscribe from the name of the device specified by `deviceId`",
+        "tags": [
+          "DeviceName"
+        ]
+      }
+    },
+    "/v1/devices/{deviceId}/audio-mute": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        }
+      ],
+      "get": {
+        "summary": "Get Device Audio Mute State",
+        "tags": [
+          "DeviceAudioMute"
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceAudioMuteResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "operationId": "deviceAudioMute",
+        "description": "Check whether audio is muted on the device"
+      },
+      "patch": {
+        "summary": "Update Device Audio Mute State",
+        "operationId": "updateDeviceAudioMute",
+        "description": "Mute or unmute audio on the device",
+        "tags": [
+          "DeviceAudioMute"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceAudioMute"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Content-Type"
+          },
+          {
+            "$ref": "#/components/parameters/shure-device-keyring"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The device was updated successfully"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        }
+      }
+    },
+    "/v1/devices/{deviceId}/audio-mute/subscription/{transportId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        },
+        {
+          "$ref": "#/components/parameters/transportId"
+        }
+      ],
+      "post": {
+        "summary": "Subscribe: Device Audio Mute",
+        "tags": [
+          "DeviceAudioMute"
+        ],
+        "responses": {
+          "201": {
+            "description": "Subscription created successfully."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "callbacks": {
+          "onEvent": {
+            "/ws": {
+              "post": {
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/DeviceAudioMuteEvent"
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "204": {
+                    "description": "OK"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "subscribeDeviceAudioMute",
+        "description": "Subscribe to changes in the audio mute state for the device specified by `deviceId`\n\nEvents emitted: [`DeviceAudioMuteEvent`](API/openav-uc-and-conferencing-device-ontology.json/components/schemas/DeviceAudioMuteEvent)"
+      },
+      "delete": {
+        "summary": "Unsubscribe: Device Audio Mute",
+        "tags": [
+          "DeviceAudioMute"
+        ],
+        "responses": {
+          "204": {
+            "description": "Subscription deleted successfully."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "operationId": "unsubscribeDeviceAudioMute",
+        "description": "Unsubscribe from changes in the audio mute state for the device specified by `deviceId`"
+      }
+    },
+    "/v1/devices/{deviceId}/call-status/subscription/{transportId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/deviceId"
+        },
+        {
+          "$ref": "#/components/parameters/transportId"
+        }
+      ],
+      "post": {
+        "summary": "Subscribe: Device Call Status",
+        "responses": {
+          "201": {
+            "description": "Subscription created successfully."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "callbacks": {
+          "onEvent": {
+            "/ws": {
+              "post": {
+                "requestBody": {
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "$ref": "#/components/schemas/DeviceCallStatusEvent"
+                      }
+                    }
+                  }
+                },
+                "responses": {
+                  "204": {
+                    "description": "OK"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "operationId": "subscribeDeviceCallStatus",
+        "description": "Subscribe to changes in the call status for the device specified by `deviceId`\n\nEvents emitted: [`DeviceCallStatusEvent`](API/openav-uc-and-conferencing-device-ontology.json/components/schemas/DeviceCallStatusEvent)",
+        "x-stoplight": {
+          "id": "3oevm89smpb0n"
+        },
+        "tags": [
+          "DeviceCallStatus"
+        ]
+      },
+      "delete": {
+        "summary": "Unsubscribe: Device Call Status",
+        "responses": {
+          "204": {
+            "description": "Subscription deleted successfully."
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequestResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/UnauthorizedResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/ForbiddenResponse"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFoundResponse"
+          },
+          "405": {
+            "$ref": "#/components/responses/NotAllowedResponse"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequestsResponse"
+          }
+        },
+        "operationId": "unsubscribeDeviceCallStatus",
+        "description": "Unsubscribe from changes in the call status for the device specified by `deviceId`",
+        "x-stoplight": {
+          "id": "fek8jnrjn2efl"
+        },
+        "tags": [
+          "DeviceCallStatus"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "GenericError": {
+        "type": "object",
+        "title": "GenericError",
+        "description": "Prototype error response",
+        "x-tags": [
+          "Devices"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "A URI reference that identifies the problem type.",
+            "readOnly": true
+          },
+          "title": {
+            "type": "string",
+            "description": "Human-readable summary of the problem\ntype. Will be static and not change from occurrence to occurrence of the problem",
+            "readOnly": true
+          },
+          "status": {
+            "type": "number",
+            "description": "The HTTP status code",
+            "readOnly": true
+          },
+          "detail": {
+            "type": "string",
+            "description": "A human-readable explanation specific to this occurrence of the problem.\n",
+            "readOnly": true
+          },
+          "instance": {
+            "type": "string",
+            "description": "A URI reference that identifies the specific occurrence of the problem.",
+            "readOnly": true
+          },
+          "traceId": {
+            "type": "string",
+            "description": "A GUID that can be used to correlate system execution logs associated with the error response."
+          }
+        },
+        "readOnly": true
+      },
+      "PageInfo": {
+        "title": "PageInfo",
+        "type": "object",
+        "x-tags": [
+          "Devices"
+        ],
+        "examples": [
+          {
+            "pageInfo": {
+              "hasNextPage": true,
+              "hasPreviousPage": false,
+              "startCursor": "eyJmIjoiRCIsImEiOiJhNDk3YjFkYi0xYmY3LTExZTktYTAwMC0wMDBlZGRhYWFhYWEifQ==",
+              "endCursor": "eyJmIjoiRCIsImEiOiJkZDYwZDA2YS0wMDAwLTExZGQtYTAwMC0wMDBlZGRjY2NjY2MifQ=="
+            }
+          }
+        ],
+        "description": "`PageInfo` informs the client if there is additional pages of data before or after the data in this response that can be queried. `startCursor` and `endCursor` are used to prepare the next page to request. When `startCursor` and `endCursor` are non-empty strings, they reflect the edges/data at the first and last position in the response being processed. ",
+        "properties": {
+          "hasNextPage": {
+            "type": "boolean",
+            "description": "Whether there is data on the server following this page of data. "
+          },
+          "hasPreviousPage": {
+            "type": "boolean",
+            "description": "Whether there is data on the server prior to this page of data. "
+          },
+          "startCursor": {
+            "type": "string",
+            "description": "If specified, only nodes with a cursor value lexically greater than `startCursor` are returned. This set of nodes is then subject to page limits set by the `first`, `last`, and `endCursor` parameters."
+          },
+          "endCursor": {
+            "type": "string",
+            "description": "If specified, only nodes with a cursor value lexically less than `startCursor` are returned. This set of nodes is then subject to page limits set by the `first`, `last`, and `startCursor` parameters."
+          }
+        }
+      },
+      "DeviceCompatibility": {
+        "title": "DeviceCompatibility",
+        "type": "string",
+        "x-stoplight": {
+          "id": "eq8qvkoybjut1"
+        },
+        "enum": [
+          "INCOMPATIBLE_TOO_OLD",
+          "INCOMPATIBLE_TOO_NEW",
+          "COMPATIBLE_OLD",
+          "COMPATIBLE_NEW",
+          "COMPATIBLE_LATEST"
+        ],
+        "description": "The interface compatibility of a Shure device.",
+        "x-tags": [
+          "Devices"
+        ],
+        "examples": [
+          "COMPATIBLE_LATEST"
+        ],
+        "readOnly": true
+      },
+      "DeviceStates": {
+        "type": "string",
+        "title": "DeviceStates",
+        "enum": [
+          "ONLINE",
+          "OFFLINE",
+          "ERROR",
+          "DISCOVERED"
+        ],
+        "description": "The connectivity lifecycle states of a Shure device",
+        "x-tags": [
+          "Devices"
+        ],
+        "readOnly": true
+      },
+      "DeviceId": {
+        "type": "string",
+        "title": "DeviceId",
+        "description": "Unique ID of a Shure Device",
+        "format": "uuid",
+        "x-tags": [
+          "Devices"
+        ],
+        "example": "DD123456-0000-11DD-A000-000EDDCCCCCC",
+        "readOnly": true
+      },
+      "OnlineDevice": {
+        "title": "OnlineDevice",
+        "example": {
+          "compatibility": "COMPATIBLE_LATEST",
+          "deviceState": "ONLINE",
+          "hardwareIdentity": {
+            "deviceId": "DD123456-0000-11DD-A000-000EDDCCCCCC",
+            "serialNumber": "2AA2123456"
+          },
+          "softwareIdentity": {
+            "firmwareVersion": "4.5.0",
+            "firmwareValid": true,
+            "model": "P300"
+          },
+          "communicationProtocol": {
+            "name": "ESTA.DMP",
+            "address": "192.168.1.100"
+          },
+          "capabilities": [
+            "name",
+            "audio-channels-v2"
+          ]
+        },
+        "x-internal": false,
+        "x-tags": [
+          "Devices"
+        ],
+        "description": "The data model for all Shure devices ready to be interacted within the API. Device specific features are expressed in the capabilities array.",
+        "allOf": [
+          {
+            "x-stoplight": {
+              "id": "pi83gg5madsnv"
+            },
+            "required": [
+              "compatibility"
+            ],
+            "properties": {
+              "compatibility": {
+                "$ref": "#/components/schemas/DeviceCompatibility",
+                "x-stoplight": {
+                  "id": "18cb0fomnduwy"
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "deviceState"
+            ],
+            "properties": {
+              "deviceState": {
+                "$ref": "#/components/schemas/DeviceStates"
+              }
+            }
+          },
+          {
+            "required": [
+              "hardwareIdentity"
+            ],
+            "properties": {
+              "hardwareIdentity": {
+                "type": "object",
+                "x-tags": [
+                  "Devices"
+                ],
+                "description": "Device properties that are tied to hardware constructs",
+                "required": [
+                  "deviceId",
+                  "serialNumber"
+                ],
+                "properties": {
+                  "deviceId": {
+                    "$ref": "#/components/schemas/DeviceId"
+                  },
+                  "serialNumber": {
+                    "type": "string",
+                    "example": "2AA2123456",
+                    "description": "Manufacturer serial number of a Shure device",
+                    "readOnly": true
+                  }
+                },
+                "readOnly": true
+              }
+            }
+          },
+          {
+            "behavior": "Read Only",
+            "required": [
+              "softwareIdentity"
+            ],
+            "properties": {
+              "softwareIdentity": {
+                "type": "object",
+                "x-tags": [
+                  "Devices"
+                ],
+                "description": "Device properties that are tied to software constructs",
+                "required": [
+                  "firmwareVersion",
+                  "firmwareValid",
+                  "model"
+                ],
+                "properties": {
+                  "firmwareVersion": {
+                    "type": "string",
+                    "x-faker": "system.semver",
+                    "description": "The version number of firmware running on a Shure device.",
+                    "example": "4.5.0",
+                    "readOnly": true
+                  },
+                  "firmwareValid": {
+                    "type": "boolean",
+                    "description": "Flag to indicate whether the firmware versions of all device subsystems match the expected values",
+                    "readOnly": true
+                  },
+                  "model": {
+                    "type": "string",
+                    "example": "P300",
+                    "description": "Shure product model name",
+                    "readOnly": true
+                  }
+                },
+                "readOnly": true
+              }
+            }
+          },
+          {
+            "required": [
+              "communicationProtocol"
+            ],
+            "properties": {
+              "communicationProtocol": {
+                "type": "object",
+                "description": "Properties related to a device's ability to communicate with this instance of System API",
+                "required": [
+                  "name",
+                  "address"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "description": "The name of the primary communication protocol used by a device",
+                    "example": "MQTT",
+                    "readOnly": true
+                  },
+                  "address": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "The communication address of a device expressed in protocol-dependent format",
+                    "readOnly": true
+                  }
+                },
+                "readOnly": true
+              }
+            }
+          },
+          {
+            "description": "The capabilities array indicates which features are available for a given combination of device model & firmwware version. The contents of this array determine which endpoints in the System API are available.",
+            "required": [
+              "capabilities"
+            ],
+            "properties": {
+              "capabilities": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "readOnly": true
+                },
+                "readOnly": true,
+                "example": [
+                  "name",
+                  "audio-channels-v2"
+                ]
+              }
+            }
+          }
+        ],
+        "type": "object"
+      },
+      "DiscoveredDevice": {
+        "type": "object",
+        "title": "DiscoveredDevice",
+        "example": {
+          "compatibility": "COMPATIBLE_LATEST",
+          "deviceState": "DISCOVERED",
+          "hardwareIdentity": {
+            "deviceId": "DD123456-0000-11DD-A000-000EDDCCCCCC"
+          },
+          "softwareIdentity": {
+            "model": "P300"
+          },
+          "communicationProtocol": {
+            "name": "ESTA.DMP",
+            "address": "192.168.1.100"
+          }
+        },
+        "x-internal": false,
+        "x-tags": [
+          "Devices"
+        ],
+        "description": "The data model for all Shure devices which have been discovered, but are not yet ready to be interacted with via the API.",
+        "examples": [
+          {
+            "deviceState": "DISCOVERED",
+            "hardwareIdentity": {
+              "deviceId": "DD123456-0000-11DD-A000-000EDDCCCCCC"
+            },
+            "softwareIdentity": {
+              "model": "P300"
+            },
+            "communicationProtocol": {
+              "name": "ESTA.DMP",
+              "address": "192.168.1.100"
+            }
+          }
+        ],
+        "additionalProperties": false,
+        "required": [
+          "compatibility",
+          "deviceState",
+          "hardwareIdentity",
+          "softwareIdentity",
+          "communicationProtocol"
+        ],
+        "properties": {
+          "compatibility": {
+            "$ref": "#/components/schemas/DeviceCompatibility"
+          },
+          "deviceState": {
+            "$ref": "#/components/schemas/DeviceStates"
+          },
+          "hardwareIdentity": {
+            "type": "object",
+            "description": "Device properties that are tied to hardware constructs",
+            "additionalProperties": false,
+            "required": [
+              "deviceId"
+            ],
+            "properties": {
+              "deviceId": {
+                "$ref": "#/components/schemas/DeviceId"
+              }
+            },
+            "readOnly": true
+          },
+          "softwareIdentity": {
+            "type": "object",
+            "description": "Device properties that are tied to software constructs",
+            "additionalProperties": false,
+            "required": [
+              "model"
+            ],
+            "properties": {
+              "model": {
+                "type": "string",
+                "x-faker": {
+                  "random.arrayElement": [
+                    "- P300"
+                  ]
+                },
+                "example": "P300",
+                "description": "Shure product model name",
+                "readOnly": true
+              }
+            },
+            "readOnly": true
+          },
+          "communicationProtocol": {
+            "type": "object",
+            "description": "Properties related to a device's ability to communicate with this instance of System API",
+            "required": [
+              "name",
+              "address"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "example": "MQTT",
+                "description": "The name of the primary communication protocol used by a device",
+                "readOnly": true
+              },
+              "address": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The communication address of a device expressed in protocol-dependent format",
+                "readOnly": true
+              }
+            },
+            "readOnly": true
+          }
+        }
+      },
+      "ListDevicesResponse": {
+        "title": "ListDevicesResponse",
+        "type": "object",
+        "x-tags": [
+          "Devices"
+        ],
+        "examples": [],
+        "description": "",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfo"
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cursor": {
+                  "type": "string",
+                  "description": "The cursor value for this edge (aka node). This can be used in a subsequent query in the \"before\" or \"after\" fields."
+                },
+                "node": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/OnlineDevice"
+                    },
+                    {
+                      "$ref": "#/components/schemas/DiscoveredDevice"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "GenericEventEnvelope": {
+        "title": "GenericEventEnvelope",
+        "type": "object",
+        "description": "",
+        "x-tags": [
+          "Devices"
+        ]
+      },
+      "DeviceCapabilities": {
+        "type": "array",
+        "title": "DeviceCapabilities",
+        "description": "Group of device feature(s) or set of functionalities.",
+        "x-tags": [
+          "Devices"
+        ],
+        "items": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "example": "name",
+              "readOnly": true
+            },
+            "operationIds": {
+              "type": "array",
+              "uniqueItems": true,
+              "example": [
+                "deviceName",
+                "deviceNameDescription",
+                "updateDeviceName",
+                "subscribeDeviceName",
+                "unsubscribeDeviceName"
+              ],
+              "items": {
+                "type": "string"
+              },
+              "readOnly": true
+            }
+          },
+          "required": [
+            "name",
+            "operationIds"
+          ]
+        },
+        "example": [
+          {
+            "name": "name",
+            "operationIds": [
+              "deviceName",
+              "deviceNameDescription",
+              "updateDeviceName",
+              "subscribeDeviceName",
+              "unsubscribeDeviceName"
+            ]
+          },
+          {
+            "name": "audio-channels",
+            "operationIds": [
+              "deviceAudioChannelsV2",
+              "audioChannelCapabilities"
+            ]
+          }
+        ]
+      },
+      "DeviceEventEnvelope": {
+        "title": "DeviceEventEnvelope",
+        "description": "",
+        "x-tags": [
+          "Devices"
+        ],
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/GenericEventEnvelope"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "deviceId": {
+                "$ref": "#/components/schemas/DeviceId"
+              }
+            },
+            "required": [
+              "deviceId"
+            ]
+          }
+        ]
+      },
+      "DeviceNameResponse": {
+        "type": "object",
+        "x-stoplight": {
+          "id": "822dd24e65cb9"
+        },
+        "title": "DeviceNameResponse",
+        "description": "Response model for user-configurable name of a Shure device",
+        "x-tags": [
+          "DeviceName"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "readOnly": true,
+            "x-stoplight": {
+              "id": "5k878imcjmp5e"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "readOnly": true,
+        "examples": [
+          {
+            "name": "P300-CA1EB"
+          }
+        ]
+      },
+      "DeviceName": {
+        "title": "DeviceName",
+        "x-stoplight": {
+          "id": "8a78920abc4d6"
+        },
+        "type": "object",
+        "description": "The user-configurable name of a Shure device",
+        "x-tags": [
+          "DeviceName"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "x-stoplight": {
+              "id": "dfmm2685epipo"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "examples": [
+          {
+            "name": "P300-CA1EB"
+          }
+        ]
+      },
+      "DeviceCallStatusResponse": {
+        "title": "DeviceCallStatusResponse",
+        "x-stoplight": {
+          "id": "2lh2s7nfuo2q0"
+        },
+        "x-tags": [
+          "DeviceCallStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "x-stoplight": {
+              "id": "ufio6tpykivof"
+            },
+            "readOnly": true
+          },
+          "status": {
+            "x-stoplight": {
+              "id": "6bamj47mvth4n"
+            },
+            "enum": [
+              "IN_A_CALL",
+              "NOT_IN_A_CALL"
+            ],
+            "description": "Indicates the call status on the device",
+            "readOnly": true
+          }
+        }
+      },
+      "DeviceCallStatus": {
+        "title": "DeviceCallStatus",
+        "x-stoplight": {
+          "id": "du5g8u5x0hpsr"
+        },
+        "x-tags": [
+          "DeviceCallStatus"
+        ],
+        "type": "object",
+        "description": "Request model for enabling call status on a device",
+        "required": [
+          "enabled"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "x-stoplight": {
+              "id": "56rvntnmtbou3"
+            },
+            "default": false,
+            "description": "Indicates the call status on the device"
+          }
+        }
+      },
+      "DeviceNameDescription": {
+        "title": "DeviceNameDescription",
+        "x-stoplight": {
+          "id": "3340af532097e"
+        },
+        "description": "Model describing device naming rules which may differ between devices.",
+        "x-tags": [
+          "DeviceName"
+        ],
+        "type": "object",
+        "examples": [
+          {
+            "constraints": {
+              "name": {
+                "pattern": "^[A-Za-z0-9!\"#$%&'()*+,\\-.\\/:;<=>?@\\\\\\[\\]^_`~ ]{0,31}$"
+              }
+            }
+          }
+        ],
+        "properties": {
+          "constraints": {
+            "type": "object",
+            "x-stoplight": {
+              "id": "yrfrds9hwl9mj"
+            },
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "object",
+                "x-stoplight": {
+                  "id": "hitd338rxvvfg"
+                },
+                "required": [
+                  "pattern"
+                ],
+                "properties": {
+                  "pattern": {
+                    "type": "string",
+                    "x-stoplight": {
+                      "id": "0ybsnxd3vv5yr"
+                    },
+                    "format": "regex",
+                    "description": "A regular expression describing the valid values for this device's name. \n\n Device naming rules may differ across devices."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "constraints"
+        ]
+      },
+      "DeviceNameEvent": {
+        "title": "DeviceNameEvent",
+        "x-stoplight": {
+          "id": "3b34f1dfefe0d"
+        },
+        "description": "Emitted in response to change in the name of the device.",
+        "examples": [],
+        "x-tags": [
+          "DeviceName"
+        ],
+        "type": "object",
+        "properties": {
+          "envelope": {
+            "allOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "eventName": {
+                    "type": "string",
+                    "enum": [
+                      "DEVICE_NAME"
+                    ],
+                    "readOnly": true,
+                    "x-stoplight": {
+                      "id": "rpbu066ohrd9e"
+                    }
+                  }
+                },
+                "required": [
+                  "eventName"
+                ],
+                "x-stoplight": {
+                  "id": "ro97fu1w4hedg"
+                }
+              },
+              {
+                "$ref": "#/components/schemas/DeviceEventEnvelope",
+                "x-stoplight": {
+                  "id": "phaxn7788ce4h"
+                }
+              }
+            ],
+            "x-stoplight": {
+              "id": "q9euogfhz7t0r"
+            }
+          },
+          "body": {
+            "$ref": "#/components/schemas/DeviceNameResponse",
+            "x-stoplight": {
+              "id": "r61d64qp6ykgx"
+            }
+          }
+        },
+        "required": [
+          "envelope",
+          "body"
+        ]
+      },
+      "DeviceAudioMuteResponse": {
+        "description": "Response model for muting audio on a device",
+        "x-stoplight": {
+          "id": "b4df1073d1803"
+        },
+        "type": "object",
+        "title": "DeviceAudioMuteResponse",
+        "x-tags": [
+          "DeviceAudioMute"
+        ],
+        "examples": [
+          {
+            "muted": true
+          }
+        ],
+        "properties": {
+          "muted": {
+            "type": "boolean",
+            "description": "Indicates whether audio is muted on the device",
+            "readOnly": true,
+            "x-stoplight": {
+              "id": "26x0rpq61d0dx"
+            }
+          }
+        },
+        "required": [
+          "muted"
+        ]
+      },
+      "DeviceAudioMute": {
+        "description": "Request model for muting audio on a device",
+        "x-stoplight": {
+          "id": "e14a1aa51b846"
+        },
+        "type": "object",
+        "title": "DeviceAudioMute",
+        "x-tags": [
+          "DeviceAudioMute"
+        ],
+        "properties": {
+          "muted": {
+            "description": "Indicates whether audio is muted on the device",
+            "type": "boolean",
+            "x-stoplight": {
+              "id": "spz3lq8sjjlgi"
+            }
+          }
+        },
+        "required": [
+          "muted"
+        ],
+        "examples": [
+          {
+            "muted": true
+          }
+        ]
+      },
+      "DeviceAudioMuteEvent": {
+        "title": "DeviceAudioMuteEvent",
+        "x-stoplight": {
+          "id": "00410064f5bdb"
+        },
+        "type": "object",
+        "x-tags": [
+          "DeviceAudioMute"
+        ],
+        "properties": {
+          "envelope": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeviceEventEnvelope",
+                "x-stoplight": {
+                  "id": "9ruu2qdi61u8b"
+                }
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "eventName": {
+                    "type": "string",
+                    "enum": [
+                      "DEVICE_AUDIO_MUTE"
+                    ],
+                    "description": "Discriminator used to differentiate events from one another when more than one type of event is returned on a given subscription transport.",
+                    "x-stoplight": {
+                      "id": "1726hh1s6biyh"
+                    }
+                  }
+                },
+                "required": [
+                  "eventName"
+                ],
+                "x-stoplight": {
+                  "id": "up933zck9xhwk"
+                }
+              }
+            ],
+            "x-stoplight": {
+              "id": "2sen804bghwqp"
+            }
+          },
+          "body": {
+            "$ref": "#/components/schemas/DeviceAudioMuteResponse",
+            "x-stoplight": {
+              "id": "b0wf64f3vfrv7"
+            }
+          }
+        },
+        "required": [
+          "envelope",
+          "body"
+        ],
+        "description": "Event, emitted when the device mute state changes",
+        "examples": [
+          {
+            "envelope": {
+              "deviceId": "DD123456-0000-11DD-A000-000EDDCCCCCC",
+              "eventName": "DEVICE_AUDIO_MUTE"
+            },
+            "body": {
+              "muted": true
+            }
+          }
+        ]
+      },
+      "DeviceCallStatusEvent": {
+        "title": "DeviceCallStatusEvent",
+        "x-stoplight": {
+          "id": "bjmc2ky38fjj3"
+        },
+        "x-tags": [
+          "DeviceCallStatus"
+        ],
+        "type": "object",
+        "properties": {
+          "envelope": {
+            "x-stoplight": {
+              "id": "wmwys0c2pok31"
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeviceEventEnvelope",
+                "x-stoplight": {
+                  "id": "tznauin4itlmv"
+                }
+              },
+              {
+                "type": "object",
+                "x-stoplight": {
+                  "id": "l6hxsiiez9bjn"
+                },
+                "properties": {
+                  "eventName": {
+                    "x-stoplight": {
+                      "id": "nzsi72783fxrd"
+                    },
+                    "enum": [
+                      "DEVICE_CALL_STATUS"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "body": {
+            "$ref": "#/components/schemas/DeviceCallStatusResponse",
+            "x-stoplight": {
+              "id": "7rl8djcp3ea5s"
+            }
+          }
+        },
+        "required": [
+          "envelope",
+          "body"
+        ]
+      }
+    },
+    "responses": {
+      "BadRequestResponse": {
+        "description": "The request could not be made. Please check request body and/or URI routing parameters. Are you sure these devices support this operation?",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GenericError"
+            }
+          }
+        }
+      },
+      "UnauthorizedResponse": {
+        "description": "Authorization is required to access System API. Did you provide the proper authorization header for this request?",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GenericError"
+            }
+          }
+        },
+        "headers": {
+          "www-authenticate": {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "api-key"
+              ]
+            },
+            "description": "Information about the authentication scheme."
+          }
+        }
+      },
+      "ForbiddenResponse": {
+        "description": "Authorization was provided but the permission to execute this request is explicitly denied.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GenericError"
+            }
+          }
+        }
+      },
+      "NotAllowedResponse": {
+        "description": "The provided HTTP request method is not allowed on the endpoint.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GenericError"
+            }
+          }
+        }
+      },
+      "NotFoundResponse": {
+        "description": "The device was not found on the network. Was the correct device ID supplied? Was the device ID properly formed? Was the device powered on and connected to the correct network?",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GenericError"
+            }
+          }
+        },
+        "headers": {}
+      },
+      "TooManyRequestsResponse": {
+        "description": "The request was rejected because a rate limit or quota was exceeded.\n\nWhen the `Retry-After` response header is present, its value is the number of seconds the client should wait before retrying. When the header is absent, a longer-period allowance has been exhausted and retrying will continue to fail until it resets.\n\nWhere and how these limits apply depends on the deployment; consult the deployment-specific documentation for details.",
+        "headers": {
+          "Retry-After": {
+            "description": "Number of seconds the client should wait before retrying. Present for short-term rate limiting; absent when a longer-period allowance has been exhausted.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/GenericError"
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "transportId": {
+        "name": "transportId",
+        "in": "path",
+        "schema": {
+          "type": "string"
+        },
+        "description": "A universally unique identifier of a subscription transport",
+        "required": true
+      },
+      "Content-Type": {
+        "name": "Content-Type",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "enum": [
+            "application/json"
+          ]
+        },
+        "description": "The MIME type of the resource or the data. The value will be 'application/json' for most requests and responses in this API."
+      },
+      "shure-device-keyring": {
+        "name": "shure-device-keyring",
+        "in": "header",
+        "schema": {
+          "type": "string"
+        },
+        "description": "See Getting Started guide for details.\n\n Custom HTTP header token to be passed for endpoints which require operations to be performed on devices which has authentication enabled.\n\n Include the token in a header parameter called `shure-device-keyring`.\n\n Example: `shure-device-keyring: 123`"
+      },
+      "deviceId": {
+        "name": "deviceId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "format": "uuid",
+          "example": "dd6088df-0000-11dd-a000-000eddcccccc"
+        },
+        "description": "Unique ID of a Shure device"
+      },
+      "first": {
+        "name": "first",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "description": "Limit the number of records to return starting from the beginning of the data. \n\n The actual number of records returned may be less depending on \n\n - Other query parameters \n - The remaining data on the server \n - The integrity of the data on the server (e.g is all required data for the record able to be returned). The default value for this limit is 1000."
+      },
+      "last": {
+        "name": "last",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "description": "Limit the number of records to return starting from the end of the data.  \n\n The actual number of records returned may be less depending on \n\n - Other query parameters \n - The remaining data on the server \n - The integrity of the data on the server (e.g is all required data for the record able to be returned)"
+      },
+      "before": {
+        "name": "before",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "description": "A url-encoded cursor value used by the server to filter the results. Only records with a cursor lexically less than the value of `before` will be returned."
+      },
+      "after": {
+        "name": "after",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "description": "A url-encoded cursor value used by the server to filter the results. Only records with a cursor lexically greater than the value of `after` will be returned."
+      }
+    },
+    "requestBodies": {},
+    "securitySchemes": {
+      "SharedSecret": {
+        "type": "apiKey",
+        "in": "header",
+        "description": "See Getting Started guide for details.",
+        "name": "x-api-key"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Devices",
+      "description": "Overview of your devices"
+    },
+    {
+      "name": "DeviceAudioMute",
+      "description": "Mute or unmute a device"
+    },
+    {
+      "name": "DeviceCallStatus",
+      "description": "Manage the call status of devices"
+    },
+    {
+      "name": "DeviceMaintenance",
+      "description": "Maintain or troubleshoot a device"
+    },
+    {
+      "name": "DeviceName",
+      "description": "Get a device's name, or rename it"
+    }
+  ],
+  "security": [
+    {
+      "SharedSecret": []
+    }
+  ]
+}
